@@ -1,0 +1,55 @@
+{
+  "rules": {
+    "pub": {
+      ".read": true,
+      "config": {
+        ".write": "auth != null && root.child('sessions').child(auth.uid).exists() && root.child('pins/jury').child(root.child('sessions').child(auth.uid).val()).exists()"
+      },
+      "mteams": {
+        ".write": "auth != null && root.child('sessions').child(auth.uid).exists() && root.child('pins/jury').child(root.child('sessions').child(auth.uid).val()).exists()"
+      },
+      "meta": {
+        ".write": "auth != null && root.child('sessions').child(auth.uid).exists() && (root.child('pins/jury').child(root.child('sessions').child(auth.uid).val()).exists() || root.child('pins/ref').child(root.child('sessions').child(auth.uid).val()).exists() || root.child('pins/team').child(root.child('sessions').child(auth.uid).val()).exists())"
+      },
+      "results": {
+        ".write": "auth != null && root.child('sessions').child(auth.uid).exists() && root.child('pins/jury').child(root.child('sessions').child(auth.uid).val()).exists()",
+        "$m": {
+          ".write": "auth != null && root.child('sessions').child(auth.uid).exists() && (root.child('pins/jury').child(root.child('sessions').child(auth.uid).val()).exists() || root.child('pins/ref').child(root.child('sessions').child(auth.uid).val()).exists() || (root.child('pins/team').child(root.child('sessions').child(auth.uid).val()).exists() && root.child('pub/mteams').child($m).child(root.child('pins/team').child(root.child('sessions').child(auth.uid).val()).val()).exists()))"
+        }
+      }
+    },
+    "log": {
+      ".read": "auth != null && root.child('sessions').child(auth.uid).exists() && root.child('pins/jury').child(root.child('sessions').child(auth.uid).val()).exists()",
+      ".write": "auth != null && root.child('sessions').child(auth.uid).exists() && root.child('pins/jury').child(root.child('sessions').child(auth.uid).val()).exists()",
+      "$l": {
+        ".write": "auth != null && !data.exists() && root.child('sessions').child(auth.uid).exists() && (root.child('pins/jury').child(root.child('sessions').child(auth.uid).val()).exists() || root.child('pins/ref').child(root.child('sessions').child(auth.uid).val()).exists() || root.child('pins/team').child(root.child('sessions').child(auth.uid).val()).exists())"
+      }
+    },
+    "archive": {
+      ".read": "auth != null && root.child('sessions').child(auth.uid).exists() && root.child('pins/jury').child(root.child('sessions').child(auth.uid).val()).exists()",
+      ".write": "auth != null && root.child('sessions').child(auth.uid).exists() && root.child('pins/jury').child(root.child('sessions').child(auth.uid).val()).exists()"
+    },
+    "pins": {
+      ".read": "auth != null && root.child('sessions').child(auth.uid).exists() && root.child('pins/jury').child(root.child('sessions').child(auth.uid).val()).exists()",
+      "jury": {
+        ".write": "auth != null && (!data.exists() || (root.child('sessions').child(auth.uid).exists() && data.child(root.child('sessions').child(auth.uid).val()).exists()))",
+        "$pin": { ".read": true, ".validate": "$pin.matches(/^[A-Z0-9]{6,20}$/)" }
+      },
+      "ref": {
+        ".write": "auth != null && root.child('sessions').child(auth.uid).exists() && root.child('pins/jury').child(root.child('sessions').child(auth.uid).val()).exists()",
+        "$pin": { ".read": true }
+      },
+      "team": {
+        ".write": "auth != null && root.child('sessions').child(auth.uid).exists() && root.child('pins/jury').child(root.child('sessions').child(auth.uid).val()).exists()",
+        "$pin": { ".read": true }
+      }
+    },
+    "sessions": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.isString() && newData.val().matches(/^[A-Z0-9]{4,20}$/)"
+      }
+    }
+  }
+}
